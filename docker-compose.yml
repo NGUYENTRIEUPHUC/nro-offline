@@ -40,6 +40,9 @@ services:
       - PUID=${PUID}
       - PGID=${PGID}
       - TZ=${TZ}
+    ports:
+      - "14445:14445"  # Main game server port
+      - "14444:14444"  # Alternative port
     volumes:
       - ./data/nro-server/NRO-Server:/app/NRO-Server
       - ./data/nro-server/data:/app/data
