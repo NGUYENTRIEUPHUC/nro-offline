@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: nro-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: nro
+      MYSQL_USER: nro_user
+      MYSQL_PASSWORD: nro_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./sql:/docker-entrypoint-initdb.d
+    networks:
+      - nro-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 5s
+      retries: 10
+      interval: 5s
+
+  nro-server:
+    build: .
+    container_name: nro-server
+    restart: unless-stopped
+    stdin_open: true
+    tty: true
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "14445:14445"  # Main game server port
+      - "14444:14444"  # Alternative port
+    volumes:
+      - ./NRO-Server:/app/NRO-Server
+      - ./data:/app/data
+    networks:
+      - nro-network
+    environment:
+      - DB_HOST=mysql
+      - DB_PORT=3306
+      - DB_USER=nro_user
+      - DB_PASSWORD=nro_password
+      - DB_NAME=nro
+
+networks:
+  nro-network:
+    driver: bridge
+
+volumes:
+  mysql_data:
